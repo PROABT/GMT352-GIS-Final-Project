@@ -25,10 +25,11 @@ This project supports three UN Sustainable Development Goals:
 - **SDG 11 (Sustainable Cities and Communities) – Target 11.6:** Helps reduce light pollution in the city.
 - **SDG 15 (Life on Land) – Target 15.5:** Helps protect parks, birds, and insects from too much light at night.
 
-## 3. Privacy (KVKK)
-Because of KVKK privacy rules, we do not save any personal data:
-- **Citizen reports:** We do not store names, phone numbers, or emails. We only store a SHA-256 `reporter_hash`.
-- **Sensors:** Sensors only count numbers (`traffic_count`). There are no cameras, faces, or license plates.
+## 3. Legal, Privacy and Safety Rules
+This project follows three main rules:
+- **Privacy (KVKK – Law No. 6698):** Sensors do not take videos, faces, or license plates. They only save numbers like light level (`measured_lux`) and `traffic_count`. Citizen reports do not save names, phone numbers, or home addresses. We only save a SHA-256 `reporter_hash`.
+- **Road Safety (TS EN 13201 Standard):** Saving power must not make roads dark or unsafe. Busy roads and crossings must still have enough light for cars and people.
+- **Fairness:** New smart lights should be used in all parts of Çankaya, not only in central or rich areas.
 
 ## 4. Literature Review (Scopus)
 *Replace these blanks with the real papers you find on Scopus.*
@@ -48,13 +49,20 @@ Because of KVKK privacy rules, we do not save any personal data:
    - **Short summary:** `[1–2 simple sentences about what they did and what they found.]`
    - **Link to my project:** `[1 sentence about how it helps LumiGIS.]`
 
-## 5. Diagrams & Requirements
-The project requirements are in [`W2_Requirements.md`](W2_Requirements.md). All four diagrams are in the `diagrams/` folder:
+## 5. Users, Requirements and Diagrams
+All requirements are in two files: [`W1_Problem_and_Requirements.md`](W1_Problem_and_Requirements.md) (`FR-1` to `FR-6`, `NFR-1` to `NFR-3`) and [`W2_Requirements.md`](W2_Requirements.md) (`FR-7` to `FR-10`, `DR-1`, `DR-2`). W1 gives `5 lux` as a general example, and W2 sets the exact rules we use in the database: hospitals `100 m / 5 lux`, homes `50 m / 10 lux`, and parks `150 m / 2 lux`.
 
-- **ER Diagram:** `../diagrams/street_light_er_diagram.png` — Shows the 6 database tables and how they connect.
-- **Class Diagram:** `../diagrams/smart_lighting_class_diagram.png` — Shows the classes, child classes (`HospitalZone`, `ParkZone`), and functions.
-- **State Diagram:** `../diagrams/street_light_state_diagram.png` — Shows how a lamp changes between off, full power, dimmed, eco mode, and repair.
-- **Use-Case Diagram:** `../diagrams/street_light_use_case_diagram.png` — Shows what citizens, engineers, technicians, and sensors do in the system.
+**Main Users:**
+- **Municipal Lighting Engineer:** Controls lamps, checks wasted electricity, and sets night dimming times.
+- **Urban Planner:** Looks at satellite maps and buffers to protect hospitals and parks.
+- **Field Technician:** Fixes broken lights and changes pole angles.
+- **Citizen:** Reports bright or broken lights without sharing private info.
+
+**Diagrams (`diagrams/` folder):**
+- **ER Diagram:** `../diagrams/street_light_er_diagram.png` — Shows the 6 tables and how they link.
+- **Class Diagram:** `../diagrams/lumiGIS-class-diagram.png` — Shows the classes (`HospitalZone`, `ParkZone`, etc.) and functions.
+- **State Diagram:** `../diagrams/street_light_state_diagram.png` — Shows how a lamp switches between off, full power, dimmed, and repair.
+- **Use-Case Diagram:** `../diagrams/street_light_use_case.png` — Shows what the users and sensors do in the system.
 
 ## 6. Database and Data
 
@@ -110,10 +118,11 @@ All maps are made in QGIS using **`EPSG:5259`** and include: **Title, Legend, Sc
 4. **Map 4 – Hotspots & Broken Lamps (Q4 & Q5):** Complaint cluster points and broken lamps by risk level. `[Add image path]`
 
 ## 9. Problems and Future Work
-- **Test data:** Lamp power, tilt angles, and sensor logs are synthetic. Real data from the municipality would make the results useful in real life.
-- **Time filter:** Query 4 checks the last 7 days from `MAX(reported_at)`. A real app would use `NOW()`.
-- **Real world effects:** Trees, weather, and tall buildings are not included yet, even though they block light.
-- **Next steps:** Use live IoT sensors, build a simple web map for citizen reports, and compare results with NASA VIIRS images from different years.
+- **Test data:** Lamp power, tilt angles, and sensor logs are synthetic. Real city data would make the results more useful.
+- **Time filters:** Query 3 shows power saved for *1 hour* (for `00:00–06:00`, multiply by 6 hours). Query 4 looks at the last 7 days from `MAX(reported_at)`, but a real app would use `NOW()`.
+- **User roles:** NFR-2 asks for different roles for staff and public users, but SQL `CREATE ROLE` / `GRANT` commands are not added yet. They should be added in a real system.
+- **Real-world effects:** Trees, weather, and tall buildings are not in the model yet, even though they block light.
+- **Next steps:** Use live sensors, build a simple web map for reports, and compare results with NASA VIIRS maps from different years.
 
 ## 10. Conclusion
 In this project, I used PostgreSQL/PostGIS, Python, and QGIS to study light pollution, energy waste, and broken street lamps in Çankaya, Ankara. Using `EPSG:5259` makes meter checks accurate. Not saving geometry in `sensor_readings` and hashing citizen IDs keeps the database clean and KVKK safe. `[Add 2 simple sentences about your final numbers after running the queries and making the maps.]`
