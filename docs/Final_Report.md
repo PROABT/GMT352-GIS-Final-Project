@@ -3,9 +3,9 @@
 **Project:** LumiGIS – Urban Light Pollution & Smart Lighting Project  
 **Course:** GMT 352 – Geographical Information Systems (Hacettepe University, Geomatics Engineering)  
 **Instructor:** Dr. Berk Anbaroğlu  
-**Name / Student ID:** Ali Bumin Töremen / 2230674020 
+**Name / Student ID:** Ali Bumin Töremen – 2230674020  
 **Date:** December 27, 2026  
-**Area:** Çankaya, Ankara (`32.78–32.90° E`, `39.84–39.93° N`)  
+**Area:** Çankaya, Ankara (`32.78–32.90° E`, `39.84–39.93° N`, including Eskişehir Yolu, Atatürk Bulvarı, Dikmen Vadisi, and Kuğulu Park)  
 **Coordinate System:** `EPSG:5259` (TUREF / TM30)
 
 ---
