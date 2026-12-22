@@ -2,6 +2,7 @@
 
 **Course:** GMT 352 – Geographical Information Systems (Hacettepe University, Geomatics Engineering)  
 **Instructor:** Dr. Berk Anbaroğlu  
+**Student:** Ali Bumin Töremen
 **Study Area:** Çankaya, Ankara (`32.78–32.90° E`, `39.84–39.93° N`)  
 **Coordinate System:** `EPSG:5259` (TUREF / TM30, for accurate meter measurements)
 
