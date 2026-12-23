@@ -93,6 +93,16 @@ Real street lamp and sensor data from the municipality is not public, so I wrote
 
 ## 7. Spatial SQL Queries (`sql/03_spatial_queries.sql`)
 I wrote 5 PostGIS queries to test the system. *Fill in the blanks after running them in pgAdmin 4.*
+### Key Findings from Spatial Queries
+
+All 5 spatial queries ran successfully on the 1,750-row synthetic dataset in under 0.5 seconds each:
+
+- **Q1 — Light Trespass Inside Sensitive Zones (119 rows):** Active poles inside protected polygons exceeded local lux limits. `pole_id 9` inside `Cankaya Hastane #152` (Hospital, 5 lux limit) recorded the highest value at 18.50 lux (16.71 lux average, 2 violations, 6.6° tilt). `pole_id 32` inside `Cankaya Korusu #22` (Park, 2 lux limit) reached 18.44 lux (16.13 lux average, 3 violations) with a 27° tilt. Because some sensitive zones overlap, the same pole can appear in more than one row (for example, `pole_id 56`, `75`, `79`, and `61`).
+- **Q2 — Tilted Poles Near Sensitive Zones (6 rows):** All 6 detected poles were within the 150 m buffer of `Park` zones, with tilt angles between 15.9° and 26° and distances between 62.96 m (`pole_id 22`, `Cankaya Parki #23`) and 98.35 m (`pole_id 258`, `Cankaya Parki #10`). `pole_id 56` appears in both Q1 and Q2.
+- **Q3 — Energy Saving Opportunities (46 rows):** Forty-six low-traffic road segments still had full-power poles, led by `Ugur Mumcu Cad. Seg-68` (199.68 m, 2 full-power poles, 0.12 kWh/h estimated saving). Across the top 20 visible segments, 2-pole segments save 0.09–0.12 kWh/h (rows 1–13) and 1-pole segments save 0.06 kWh/h (rows 14–20), totaling 1.73 kWh/h (10.38 kWh over a 6-hour 00:00–06:00 dimming window).
+- **Q4 — Citizen Reports Matching Sensor Data (23 rows):** Three active poles at 100% dimming (`pole_id` 9, 123, and 103) had the highest number of recent open reports (5 each). Several poles (`pole_id` 2, 7, 9, and 13) appear in both Q1 sensor violations and Q4 citizen complaints, showing agreement between measured lux data and user reports.
+- **Q5 — Maintenance Priority and Safety Risk (29 rows):** The largest outage gap was `faulty_pole_id 174` (703.53 m to nearest working pole `24`, High Risk), followed by `faulty_pole_id 46` on a high-traffic road (`Iran Cad. Seg-46`, 612.04 m, High Risk). In the top 20 visible rows, 1–7 are High Risk by distance (703.53 m to 274.97 m), 8–10 are Moderate Risk, and 11–16 are Low Risk. However, `faulty_pole_id 272` (40.32 m) and `181` (37.30 m) were still marked High Risk because `night_traffic` is `High`.
+
 
 | # | What it checks | Type | Functions used | Rows found | Main result |
 | :-: | :--- | :--- | :--- | :---: | :--- |
