@@ -68,7 +68,38 @@ Using Python's standard library (`random.seed(352)` for reproducibility), the ge
    * `sql/03_spatial_queries.sql` (run each query block individually to inspect all 5 result sets)
 3. Connect QGIS to PostgreSQL (`EPSG:5259`) to produce final cartographic maps.
 
-## 5. Verification Results *(To Be Filled After Local Test)*
-* Row counts verified (`200 / 200 / 300 / 200 / 600 / 250`): `[Pending]`
-* All 5 queries executed cleanly in pgAdmin 4: `[Pending]`
-* Result screenshots & QGIS map exports added: `[Pending]`
+## 5. Verification Results
+
+- **Row counts verified (`200 / 200 / 300 / 200 / 600 / 250`, total `1,750`):** Done (checked with `COUNT(*)`, `63 ms`).
+- **All 5 queries executed cleanly in pgAdmin 4:** Done (each query ran in under 0.5 seconds with no errors).
+- **Result screenshots:** Captured from pgAdmin 4 *(upload to repository if required)*.
+- **QGIS map exports:** `[Pending]`
+
+### Table Row Counts (DR-2)
+
+| Table | Rows |
+| :--- | :---: |
+| `sensitive_zones` | 200 |
+| `road_segments` | 200 |
+| `street_lights` | 300 |
+| `lux_sensors` | 200 |
+| `sensor_readings` | 600 |
+| `citizen_reports` | 250 |
+| **Total** | **1,750** |
+
+### Spatial Query Results (`03_spatial_queries.sql`)
+All 5 queries use `EPSG:5259` (TUREF / TM30), so all distances and lengths are in meters.
+
+| Query | What It Checks | Rows | Time | Main Result |
+| :--- | :--- | :---: | :---: | :--- |
+| **Q1** | Too much light inside sensitive zones (`ST_Within`) | 119 | 89 ms *(first run: 72 ms)* | Highest light: `pole_id 9` at `Cankaya Hastane #152` (5 lux limit, 16.71 avg / 18.50 max lux, 2 violations) |
+| **Q2** | Tilted poles (`>= 15°`) near hospitals and parks | 6 | 69 ms | All 6 rows are `Park` zones (150 m buffer); tilt is `15.9°–26°`, distance is `62.96–98.35 m` |
+| **Q3** | Full-power poles on quiet (`Low` traffic) roads | 46 | 114 ms *(first run: 403 ms)* | Top row: `Ugur Mumcu Cad. Seg-68` (199.68 m, 2 poles, 0.12 kWh/h); first 20 rows total `1.73 kWh/h` |
+| **Q4** | Recent open citizen reports near poles (`>= 3` in 7 days) | 23 | 96 ms | Top 3 poles (`pole_id` 9, 123, 103) each have 5 open reports and run at 100% power |
+| **Q5** | Broken poles and distance to the nearest working pole (KNN) | 29 | 59 ms *(first run: 209 ms)* | Biggest gap: `faulty_pole_id 174` (703.53 m, High Risk); busy-road poles `272` (40.32 m) and `181` (37.30 m) are also High Risk |
+
+### Local Setup Notes (PostgreSQL on Windows)
+- Because of Turkish Windows settings, PostgreSQL was initialized manually in `C:\pgdata` with `--locale=C`.
+- The `bin` folder is not in Windows `PATH`, and the service does not start automatically, so the server is started from CMD with the full path to `pg_ctl.exe` (`-D "C:\pgdata" start`).
+- `template1` used `SQL_ASCII`, which caused an error when creating a `UTF8` database. To keep Turkish letters safe, `lumigis` was created from `template0` with `UTF8`.
+- PostGIS was enabled with `CREATE EXTENSION IF NOT EXISTS postgis;`.
