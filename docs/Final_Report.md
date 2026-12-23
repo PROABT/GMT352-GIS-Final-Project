@@ -32,7 +32,7 @@ This project follows three main rules:
 - **Fairness:** New smart lights should be used in all parts of Çankaya, not only in central or rich areas.
 
 ## 4. Literature Review (Scopus)
-*Replace these blanks with the real papers you find on Scopus.*
+*To be filled with 3 real papers from Scopus.*
 
 1. **`[Author(s), Year] – "[Paper Title]"`**
    - **Journal / DOI:** `[Journal Name, DOI]`
@@ -60,7 +60,7 @@ All requirements are in two files: [`W1_Problem_and_Requirements.md`](W1_Problem
 
 **Diagrams (`diagrams/` folder):**
 - **ER Diagram:** `../diagrams/street_light_er_diagram.png` — Shows the 6 tables and how they link.
-- **Class Diagram:** `../diagrams/lumiGIS-class-diagram.png` — Shows the classes (`HospitalZone`, `ParkZone`, etc.) and functions.
+- **Class Diagram:** `../diagrams/smart_lighting_class_diagram.png` — Shows the classes (`HospitalZone`, `ParkZone`, etc.) and functions.
 - **State Diagram:** `../diagrams/street_light_state_diagram.png` — Shows how a lamp switches between off, full power, dimmed, and repair.
 - **Use-Case Diagram:** `../diagrams/street_light_use_case.png` — Shows what the users and sensors do in the system.
 
@@ -79,7 +79,7 @@ I used **PostgreSQL + PostGIS** for the database. Every geometry uses **`EPSG:52
 | `citizen_reports` | `Point` | 250 | Anonymous complaints (`reporter_hash`, issue type, date, status). |
 
 ### 6.2 Real Data (`data/`)
-*Write the exact links, dates, and file names here after you add the real data.*
+*To be filled after downloading and adding real layers to the `data/` folder.*
 - **NASA VIIRS Nighttime Lights:** `[Dataset name, date, resolution, short note.]`
 - **OpenStreetMap (OSM):** `[Where/when you downloaded Çankaya roads and buildings.]`
 - **CORINE Land Cover (if used):** `[Year and land classes used, or delete this line.]`
@@ -90,52 +90,51 @@ Real street lamp and sensor data from the municipality is not public, so I wrote
 - The first 130 roads cross sensitive zones so the queries find real overlaps.
 - Sensor data is from Dec 15–21, 2026 at night (`19:00–04:59`).
 - Poles `1..15` have 3–4 open `Light_Trespass` reports in the last 7 days to test the hotspot query (FR-10).
+- All table row counts (`200 / 200 / 300 / 200 / 600 / 250`) were checked in pgAdmin 4 with `COUNT(*)` (`63 ms`). Because of Turkish Windows settings, PostgreSQL was initialized in `C:\pgdata` with `--locale=C` and `lumigis` was created from `template0` with `UTF8` encoding.
 
 ## 7. Spatial SQL Queries (`sql/03_spatial_queries.sql`)
-I wrote 5 PostGIS queries to test the system. *Fill in the blanks after running them in pgAdmin 4.*
-### Key Findings from Spatial Queries
+I ran all 5 PostGIS queries in pgAdmin 4 on the 1,750-row test data. Every query finished with no errors in under 0.5 seconds.
 
-All 5 spatial queries ran successfully on the 1,750-row synthetic dataset in under 0.5 seconds each:
+### Main Results from the Spatial Queries
+- **Q1 — Too Much Light Inside Sensitive Zones (119 rows):** Active poles inside these zones went over the lux limits. `pole_id 9` at `Cankaya Hastane #152` (Hospital, 5 lux limit) had the highest value: 18.50 lux max (16.71 lux average, 2 violations, 6.6° tilt). `pole_id 32` at `Cankaya Korusu #22` (Park, 2 lux limit) reached 18.44 lux max (16.13 lux average, 3 violations) with a 27° tilt. Some zones overlap, so one pole can show up more than once (for example, `pole_id 56`, `75`, `79`, and `61`).
+- **Q2 — Tilted Poles Near Sensitive Zones (6 rows):** All 6 poles are within the 150 m buffer of `Park` zones. Their tilt angles are between 15.9° and 26°, and their distances are between 62.96 m (`pole_id 22`, `Cankaya Parki #23`) and 98.35 m (`pole_id 258`, `Cankaya Parki #10`). `pole_id 56` shows up in both Q1 and Q2.
+- **Q3 — Power Saving Chances (46 rows):** Forty-six quiet roads still have full-power poles. The top road is `Ugur Mumcu Cad. Seg-68` (199.68 m, 2 poles, 0.12 kWh/h saved). In the first 20 visible rows, roads with 2 poles save 0.09–0.12 kWh/h (rows 1–13) and roads with 1 pole save 0.06 kWh/h (rows 14–20). Together, these 20 rows save 1.73 kWh/h (10.38 kWh in 6 night hours, 00:00–06:00).
+- **Q4 — Citizen Reports Match Sensor Data (23 rows):** Three active poles at 100% power (`pole_id` 9, 123, and 103) had the most recent open reports (5 each). Poles `2`, `7`, `9`, and `13` show up in both Q1 and Q4. This means sensor data and citizen reports point to the same problem poles.
+- **Q5 — Broken Poles and Safety Risk (29 rows):** The biggest dark gap was `faulty_pole_id 174` (703.53 m from working pole `24`, High Risk). Next was `faulty_pole_id 46` on a busy road (`Iran Cad. Seg-46`, 612.04 m, High Risk). In the first 20 visible rows, rows 1–7 are High Risk because of long distance (703.53 m to 274.97 m), rows 8–10 are Moderate Risk, and rows 11–16 are Low Risk. Poles `272` (40.32 m) and `181` (37.30 m) are close to working poles, but they are still High Risk because night traffic is `High`.
 
-- **Q1 — Light Trespass Inside Sensitive Zones (119 rows):** Active poles inside protected polygons exceeded local lux limits. `pole_id 9` inside `Cankaya Hastane #152` (Hospital, 5 lux limit) recorded the highest value at 18.50 lux (16.71 lux average, 2 violations, 6.6° tilt). `pole_id 32` inside `Cankaya Korusu #22` (Park, 2 lux limit) reached 18.44 lux (16.13 lux average, 3 violations) with a 27° tilt. Because some sensitive zones overlap, the same pole can appear in more than one row (for example, `pole_id 56`, `75`, `79`, and `61`).
-- **Q2 — Tilted Poles Near Sensitive Zones (6 rows):** All 6 detected poles were within the 150 m buffer of `Park` zones, with tilt angles between 15.9° and 26° and distances between 62.96 m (`pole_id 22`, `Cankaya Parki #23`) and 98.35 m (`pole_id 258`, `Cankaya Parki #10`). `pole_id 56` appears in both Q1 and Q2.
-- **Q3 — Energy Saving Opportunities (46 rows):** Forty-six low-traffic road segments still had full-power poles, led by `Ugur Mumcu Cad. Seg-68` (199.68 m, 2 full-power poles, 0.12 kWh/h estimated saving). Across the top 20 visible segments, 2-pole segments save 0.09–0.12 kWh/h (rows 1–13) and 1-pole segments save 0.06 kWh/h (rows 14–20), totaling 1.73 kWh/h (10.38 kWh over a 6-hour 00:00–06:00 dimming window).
-- **Q4 — Citizen Reports Matching Sensor Data (23 rows):** Three active poles at 100% dimming (`pole_id` 9, 123, and 103) had the highest number of recent open reports (5 each). Several poles (`pole_id` 2, 7, 9, and 13) appear in both Q1 sensor violations and Q4 citizen complaints, showing agreement between measured lux data and user reports.
-- **Q5 — Maintenance Priority and Safety Risk (29 rows):** The largest outage gap was `faulty_pole_id 174` (703.53 m to nearest working pole `24`, High Risk), followed by `faulty_pole_id 46` on a high-traffic road (`Iran Cad. Seg-46`, 612.04 m, High Risk). In the top 20 visible rows, 1–7 are High Risk by distance (703.53 m to 274.97 m), 8–10 are Moderate Risk, and 11–16 are Low Risk. However, `faulty_pole_id 272` (40.32 m) and `181` (37.30 m) were still marked High Risk because `night_traffic` is `High`.
-
-
-| # | What it checks | Type | Functions used | Rows found | Main result |
-| :-: | :--- | :--- | :--- | :---: | :--- |
-| **Q1** | Lamps breaking lux limits inside sensitive zones | Spatio-temporal | `ST_Within` | `[__ rows]` | `[Add top pole & max lux]` |
-| **Q2** | Lamps with `tilt >= 15°` near hospitals or parks | Spatial | `ST_DWithin`, `ST_Distance`, `ST_Within` | `[__ rows]` | `[Add closest distance]` |
-| **Q3** | Energy saved by dimming low-traffic roads to 50% | Spatial | `ST_Intersects`, `ST_Length` | `[__ rows]` | `[Add total kWh/hr saved]` |
-| **Q4** | Complaint hotspots (3+ open reports, 50 m, 7 days) | Spatio-temporal | `ST_DWithin`, `ST_Distance`, `ST_Centroid`, `ST_Collect` | `[__ rows]` | `[Add top hotspot pole]` |
-| **Q5** | Distance from broken lamps to closest working lamp | Spatial (KNN) | `<->`, `ST_Distance`, `CROSS JOIN LATERAL` | `[__ rows]` | `[Add max distance & High Risk count]` |
+| # | What it checks | Type | Functions used | Rows found | Time | Main result |
+| :-: | :--- | :--- | :--- | :---: | :---: | :--- |
+| **Q1** | Lamps breaking lux limits inside sensitive zones | Spatio-temporal | `ST_Within` | 119 | 89 ms *(first run: 72 ms)* | `pole_id 9` at `Cankaya Hastane #152` (18.50 max / 16.71 avg lux) |
+| **Q2** | Lamps with `tilt >= 15°` near hospitals or parks | Spatial | `ST_DWithin`, `ST_Distance`, `ST_Within` | 6 | 69 ms | All 6 in `Park` zones; closest is `pole_id 22` at 62.96 m |
+| **Q3** | Energy saved by dimming low-traffic roads to 50% | Spatial | `ST_Intersects`, `ST_Length` | 46 | 114 ms *(first run: 403 ms)* | Top road: `Ugur Mumcu Cad. Seg-68` (0.12 kWh/h); first 20 rows total 1.73 kWh/h |
+| **Q4** | Complaint hotspots (3+ open reports, 50 m, 7 days) | Spatio-temporal | `ST_DWithin`, `ST_Distance`, `ST_Centroid`, `ST_Collect` | 23 | 96 ms | Top 3 poles (`9`, `123`, `103`) have 5 open reports each |
+| **Q5** | Distance from broken lamps to closest working lamp | Spatial (KNN) | `<->`, `ST_Distance`, `CROSS JOIN LATERAL` | 29 | 59 ms *(first run: 209 ms)* | Max gap: `faulty_pole_id 174` (703.53 m); 9 High Risk in first 20 rows |
 
 ### Short Notes & Screenshots
-- **Query 1:** `[Write 1 sentence + link screenshot]`
-- **Query 2:** `[Write 1 sentence + link screenshot]`
-- **Query 3:** `[Write 1 sentence + link screenshot]`
-- **Query 4:** `[Write 1 sentence + link screenshot]`
-- **Query 5:** `[Write 1 sentence + link screenshot]`
+- **Query 1:** Finds active lamps inside sensitive zones that pass the lux limit, with `pole_id 9` reaching 18.50 lux in a 5 lux hospital zone. `[Upload screenshot to ../screenshots/q1.png]`
+- **Query 2:** Finds 6 tilted poles (15.9°–26°) within 150 m of park zones, led by `pole_id 22` at 62.96 m. `[Upload screenshot to ../screenshots/q2.png]`
+- **Query 3:** Finds 46 quiet roads that still have full-power lamps and shows hourly energy savings if dimmed. `[Upload screenshot to ../screenshots/q3.png]`
+- **Query 4:** Groups recent open citizen complaints within 50 m and matches the same problem poles found by sensors (`2`, `7`, `9`, and `13`). `[Upload screenshot to ../screenshots/q4.png]`
+- **Query 5:** Uses KNN (`<->`) to measure dark gaps around 29 broken lamps and marks long gaps or busy roads as High Risk. `[Upload screenshot to ../screenshots/q5.png]`
 
 ## 8. QGIS Maps
-All maps are made in QGIS using **`EPSG:5259`** and include: **Title, Legend, Scale Bar, North Arrow, Coordinate Grid / CRS, and Data Source.**
+All planned maps will be made in QGIS using **`EPSG:5259`** and will include: **Title, Legend, Scale Bar, North Arrow, Coordinate Grid / CRS, and Data Source.**
 
-1. **Map 1 – Study Area:** Çankaya area, OSM base map, sensitive zones, roads, and street lights. `[Add image path]`
-2. **Map 2 – Light Pollution & Glare (Q1 & Q2):** Lamps that break lux limits and high-tilt lamps near hospitals/parks. `[Add image path]`
-3. **Map 3 – Energy Saving Roads (Q3):** Low-traffic roads inside sensitive zones that can be dimmed. `[Add image path]`
-4. **Map 4 – Hotspots & Broken Lamps (Q4 & Q5):** Complaint cluster points and broken lamps by risk level. `[Add image path]`
+1. **Map 1 – Study Area:** Çankaya area, OSM base map, sensitive zones, roads, and street lights. `[Pending: add image path]`
+2. **Map 2 – Light Pollution & Glare (Q1 & Q2):** Lamps that break lux limits and high-tilt lamps near hospitals/parks. `[Pending: add image path]`
+3. **Map 3 – Energy Saving Roads (Q3):** Low-traffic roads inside sensitive zones that can be dimmed. `[Pending: add image path]`
+4. **Map 4 – Hotspots & Broken Lamps (Q4 & Q5):** Complaint cluster points and broken lamps by risk level. `[Pending: add image path]`
 
 ## 9. Problems and Future Work
 - **Test data:** Lamp power, tilt angles, and sensor logs are synthetic. Real city data would make the results more useful.
+- **Overlapping zones:** Some synthetic zones overlap, so a single lamp can appear in more than one Q1 row (for example, `pole_id 56` and `75`).
 - **Time filters:** Query 3 shows power saved for *1 hour* (for `00:00–06:00`, multiply by 6 hours). Query 4 looks at the last 7 days from `MAX(reported_at)`, but a real app would use `NOW()`.
 - **User roles:** NFR-2 asks for different roles for staff and public users, but SQL `CREATE ROLE` / `GRANT` commands are not added yet. They should be added in a real system.
 - **Real-world effects:** Trees, weather, and tall buildings are not in the model yet, even though they block light.
 - **Next steps:** Use live sensors, build a simple web map for reports, and compare results with NASA VIIRS maps from different years.
 
 ## 10. Conclusion
-In this project, I used PostgreSQL/PostGIS, Python, and QGIS to study light pollution, energy waste, and broken street lamps in Çankaya, Ankara. Using `EPSG:5259` makes meter checks accurate. Not saving geometry in `sensor_readings` and hashing citizen IDs keeps the database clean and KVKK safe. `[Add 2 simple sentences about your final numbers after running the queries and making the maps.]`
+In this project, I used PostgreSQL/PostGIS and Python to study light pollution, energy waste, and broken street lamps in Çankaya, Ankara (with QGIS maps planned next). Using `EPSG:5259` makes meter checks accurate, and keeping geometry out of `sensor_readings` while hashing citizen IDs keeps the database clean and KVKK safe. All 5 spatial queries ran in under 0.5 seconds on the 1,750-row dataset and found 119 inside-zone light violations, 6 tilted poles near parks, 46 quiet roads ready for dimming, 23 complaint hotspot poles, and 29 broken lamps with dark gaps up to 703.53 m. Sensor violations and citizen complaints also matched on several poles (`2`, `7`, `9`, and `13`), showing that both data sources can work together to guide maintenance.
 
 ## 11. References
 - `[Scopus paper 1]`
