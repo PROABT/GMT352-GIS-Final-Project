@@ -31,23 +31,17 @@ This project follows three main rules:
 - **Road Safety (TS EN 13201 Standard):** Saving power must not make roads dark or unsafe. Busy roads and crossings must still have enough light for cars and people.
 - **Fairness:** New smart lights should be used in all parts of Çankaya, not only in central or rich areas.
 
-## 4. Literature Review (Scopus)
-*To be filled with 3 real papers from Scopus.*
+## 4. Literature Review (Scopus Reference)
 
-1. **`[Author(s), Year] – "[Paper Title]"`**
-   - **Journal / DOI:** `[Journal Name, DOI]`
-   - **Short summary:** `[1–2 simple sentences about what they did and what they found.]`
-   - **Link to my project:** `[1 sentence about how it helps LumiGIS.]`
+**Paper:** Sönmez Erdoğan, F., & Aslan, A. S. (2026). Light pollution as a spatial planning challenge: Regulatory gaps and multi-level governance in Türkiye. *A/Z ITU Journal of the Faculty of Architecture*, 23(3), 527–546. https://doi.org/10.58278/0.2026.137
 
-2. **`[Author(s), Year] – "[Paper Title]"`**
-   - **Journal / DOI:** `[Journal Name, DOI]`
-   - **Short summary:** `[1–2 simple sentences about what they did and what they found.]`
-   - **Link to my project:** `[1 sentence about how it helps LumiGIS.]`
-
-3. **`[Author(s), Year] – "[Paper Title]"`**
-   - **Journal / DOI:** `[Journal Name, DOI]`
-   - **Short summary:** `[1–2 simple sentences about what they did and what they found.]`
-   - **Link to my project:** `[1 sentence about how it helps LumiGIS.]`
+* **What the paper does:** It checks Türkiye's outdoor lighting laws and the 1/100,000 Environmental Plans of Istanbul (2009), Ankara (2017), and Izmir-Manisa (2014). It compares them with rules from France, Croatia, and international lighting guides (CIE, IES, and IDA).
+* **Main findings:**
+  * Türkiye has no single law for light pollution. Environmental Law No. 2872 does not list light as a pollutant. The General Lighting Regulation (2013, updated 2018) says light pollution must be prevented and requires 50% dimming after 02:00 in some public places, but there are no ecological lighting zones.
+  * None of the three city plans have binding rules to control light. Istanbul mentions lighting issues without any rules, while Ankara's 2017 plan (later cancelled by court) and Izmir-Manisa do not mention light pollution at all.
+  * LED lights save energy, but bright blue-rich LEDs can still make skyglow worse. The authors suggest lighting zones, low-light buffers around sensitive areas, shielded lamps, warmer light (3000 K or less), and night dimming.
+* **Limitations:** The study only checks written laws and plan documents; it does not measure real light on the ground. Also, only one researcher coded the texts, and the plans are from different years.
+* **Why it matters for LumiGIS:** It shows a real gap in Ankara and Türkiye. Our project turns the paper's ideas (sensitive zones, buffers, lux limits, and dimming) into a working PostGIS database for Çankaya.
 
 ## 5. Users, Requirements and Diagrams
 All requirements are in two files: [`W1_Problem_and_Requirements.md`](W1_Problem_and_Requirements.md) (`FR-1` to `FR-6`, `NFR-1` to `NFR-3`) and [`W2_Requirements.md`](W2_Requirements.md) (`FR-7` to `FR-10`, `DR-1`, `DR-2`). W1 gives `5 lux` as a general example, and W2 sets the exact rules we use in the database: hospitals `100 m / 5 lux`, homes `50 m / 10 lux`, and parks `150 m / 2 lux`.
@@ -136,11 +130,11 @@ All planned maps will be made in QGIS using **`EPSG:5259`** and will include: **
 ## 10. Conclusion
 In this project, I used PostgreSQL/PostGIS and Python to study light pollution, energy waste, and broken street lamps in Çankaya, Ankara (with QGIS maps planned next). Using `EPSG:5259` makes meter checks accurate, and keeping geometry out of `sensor_readings` while hashing citizen IDs keeps the database clean and KVKK safe. All 5 spatial queries ran in under 0.5 seconds on the 1,750-row dataset and found 119 inside-zone light violations, 6 tilted poles near parks, 46 quiet roads ready for dimming, 23 complaint hotspot poles, and 29 broken lamps with dark gaps up to 703.53 m. Sensor violations and citizen complaints also matched on several poles (`2`, `7`, `9`, and `13`), showing that both data sources can work together to guide maintenance.
 
-## 11. References
-- `[Scopus paper 1]`
-- `[Scopus paper 2]`
-- `[Scopus paper 3]`
-- PostGIS Documentation (`https://postgis.net/documentation/`)
-- QGIS User Guide (`https://docs.qgis.org/`)
-- UN Sustainable Development Goals (`https://sdgs.un.org/goals`)
-- `[Add NASA VIIRS, OpenStreetMap, and CORINE links with download date]`
+## 11. References & Link to Project Design
+
+1. **Sönmez Erdoğan, F., & Aslan, A. S. (2026).** Light pollution as a spatial planning challenge: Regulatory gaps and multi-level governance in Türkiye. *A/Z ITU Journal of the Faculty of Architecture*, 23(3), 527–546. https://doi.org/10.58278/0.2026.137
+
+* **How we used it in LumiGIS:**
+  * **Lighting Zones & Buffers (Q1–Q2):** Similar to Croatia's E0–E4 zone model and the paper's buffer idea, we use `sensitive_zones` (residential, park, hospital) and real OSM park/hospital polygons to test lux limits and buffer areas.
+  * **Night Dimming (Q3):** Following the 50% dimming rule after 02:00 in Türkiye's General Lighting Regulation (Art. 6(2)) and the paper's dimming suggestion, our database calculates energy savings using `road_segments` traffic levels and `dimming` rates.
+  * **Future Work:** Later, we can add light color (`cct_kelvin`, 3000 K or less near sensitive zones) and lamp shielding columns to `street_lights`, as suggested in the paper.
